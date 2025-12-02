@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: finapp
+      MYSQL_USER: finapp
+      MYSQL_PASSWORD: finapp_password
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - finapp-db-data:/var/lib/mysql
+    restart: always
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/finapp
+      SPRING_DATASOURCE_USERNAME: finapp
+      SPRING_DATASOURCE_PASSWORD: finapp_password
+      RBAC_ENABLED: "true"
+    depends_on:
+      - db
+    ports:
+      - "8081:8080"
+    restart: always
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_BASE_URL: "http://localhost:8081"
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+    restart: always
+
+volumes:
+  finapp-db-data:
